@@ -156,6 +156,8 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .intro { max-width: calc(var(--wide) + 2 * var(--gutter)); margin: 0 auto; }
 .intro p + p { margin-top: 1rem; }
+/* Phones: skip the short introduction; the About section follows with the full text */
+@media (max-width: 719.98px) { .intro { display: none; } }
 .intro p {
   max-width: 46rem; margin: 0;
   font-family: var(--serif);
@@ -268,6 +270,12 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .event-list .place { font-size: 0.85rem; color: var(--stone); }
 .event-list .what { font-family: var(--serif); font-size: 1.25rem; line-height: 1.25; margin: 0.15rem 0 0.25rem; }
+/* Phones: date and city on one line, e.g. "04–05.10.26 · Lüneburg, Germany" */
+@media (max-width: 719.98px) {
+  .event-list .meta br { display: none; }
+  .event-list .place::before { content: "·"; margin: 0 0.45em; color: var(--stone); }
+  .event-list .what { margin-top: 0.35rem; }
+}
 .event-list .detail { margin: 0; font-size: 0.9rem; color: var(--stone); }
 
 /* Collapsible programme and performers */
