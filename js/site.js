@@ -94,3 +94,39 @@ document.querySelectorAll('.video-frame[data-youtube]').forEach(function (frame)
 if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   document.querySelectorAll('.hero video').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
 }
+
+// Press kit: word counts and copy buttons for the biographies
+document.querySelectorAll('.bio').forEach(function (bio) {
+  var text = bio.querySelector('.bio-text');
+  var plain = Array.prototype.map.call(text.querySelectorAll('p'), function (p) { return p.textContent.trim(); }).join('\n\n');
+  var words = bio.querySelector('.bio-words');
+  if (words) words.textContent = plain.split(/\s+/).length + ' words';
+  var btn = bio.querySelector('.bio-copy');
+  if (!btn || !navigator.clipboard) { if (btn) btn.hidden = true; return; }
+  btn.addEventListener('click', function () {
+    navigator.clipboard.writeText(plain).then(function () {
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = 'Copy text'; }, 2000);
+    });
+  });
+});
+
+// Arriving from another page with #section (e.g. Gallery → pictures.html#photos):
+// jump straight there, and again once fonts and late layout have settled
+(function () {
+  if (!location.hash) return;
+  var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (!target) return;
+  var root = document.documentElement;
+  function jump() {
+    var smooth = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    var margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    window.scrollTo(0, target.getBoundingClientRect().top + window.pageYOffset - margin);
+    root.style.scrollBehavior = smooth;
+  }
+  jump();
+  window.addEventListener('load', jump);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(jump);
+  setTimeout(jump, 400);
+})();

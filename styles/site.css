@@ -22,7 +22,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; scroll-padding-top: 64px; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
@@ -101,7 +101,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .hero-media { position: relative; }
 .hero-media img, .hero-media video {
-  width: 100%; height: 72vh; min-height: 420px; max-height: 640px;
+  width: 100%; height: 72vh; height: 66svh; min-height: 400px; max-height: 640px;
   object-fit: cover; object-position: 50% 20%;
 }
 .hero-media::after {
@@ -155,6 +155,7 @@ a:hover { text-decoration-thickness: 2px; }
   padding: 3rem var(--gutter) 0;
 }
 .intro { max-width: calc(var(--wide) + 2 * var(--gutter)); margin: 0 auto; }
+.intro p + p { margin-top: 1rem; }
 .intro p {
   max-width: 46rem; margin: 0;
   font-family: var(--serif);
@@ -167,6 +168,8 @@ a:hover { text-decoration-thickness: 2px; }
 .section {
   padding: 3.5rem var(--gutter);
 }
+/* Menu jumps: land with the section label just below the sticky header, not with the section's empty top padding */
+.section[id] { scroll-margin-top: 1.75rem; }
 .section > .inner { max-width: var(--wide); margin: 0 auto; }
 .prose, .calendar, .calendar-empty, .event-list, .contact-list { max-width: 46rem; }
 .section-label {
@@ -184,6 +187,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 .prose p { margin: 0 0 1.1em; }
 .prose p:last-child { margin-bottom: 0; }
+@media (min-width: 720px) { #about .prose p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; } }
 
 .text-link {
   display: inline-block; margin-top: 1.5rem;
@@ -283,7 +287,8 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .more[open] summary::before { transform: rotate(45deg); }
 .more summary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-.more .count { color: var(--stone); letter-spacing: 0.05em; }
+.event-people { list-style: none; margin: 0.35rem 0 0; padding: 0; font-size: 0.92rem; color: var(--stone); }
+.event-people li { padding: 0.1rem 0; }
 .more ul { list-style: none; margin: 0.25rem 0 0.25rem; padding: 0 0 0 0.9rem; border-left: 1px solid var(--linen); }
 .more li { padding: 0.15rem 0; }
 
@@ -362,6 +367,7 @@ a:hover { text-decoration-thickness: 2px; }
   .site-nav a { padding: 4px 0; border: 0; font-size: 0.72rem; }
 
   .section { padding: 5rem var(--gutter); }
+  .section[id] { scroll-margin-top: 0.5rem; }
   .event { grid-template-columns: 5rem 1fr; padding: 1.5rem 0; }
   .event-day { font-size: 3.4rem; }
   .event-list > li { display: grid; grid-template-columns: 9rem 1fr; gap: 0 1.5rem; }
@@ -374,12 +380,13 @@ a:hover { text-decoration-thickness: 2px; }
   .hero .inner {
     max-width: var(--wide); margin: 0 auto;
     display: grid; grid-template-columns: 1fr 1fr; align-items: end;
-    min-height: 640px;
+    /* Fit the first screen so the name is always visible without scrolling */
+    height: min(640px, calc(100vh - 57px)); height: min(640px, calc(100svh - 57px)); min-height: 460px;
   }
   .hero-media { order: 2; height: 100%; }
-  .hero-media img, .hero-media video { height: 100%; max-height: none; min-height: 640px; }
+  .hero-media img, .hero-media video { height: 100%; max-height: none; min-height: 0; }
   .hero-media::after { inset: 0 auto 0 0; width: 35%; height: auto; background: linear-gradient(to right, var(--stage), rgba(11, 13, 11, 0)); }
-  .hero-text { margin: 0; padding: 0 var(--gutter) 5rem; }
+  .hero-text { margin: 0; padding: 0 var(--gutter) 7rem; }
   .hero-media::after { inset: 0 auto 0 0; }
   .contact-photo img { max-height: none; }
 
@@ -392,3 +399,57 @@ a:hover { text-decoration-thickness: 2px; }
   .contact-grid { display: grid; grid-template-columns: 22rem 1fr; gap: 4rem; align-items: center; }
   .contact-photo { margin: 0; }
 }
+
+/* ---------- Press kit ---------- */
+.press-note { color: var(--stone); max-width: 46rem; margin: 0 0 2rem; }
+.press-photos {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem 1rem; align-items: start;
+}
+/* Same 3:4 shape for every preview so rows line up; trims from the top. Downloads stay full size. */
+.press-photos a { display: block; aspect-ratio: 3 / 4; overflow: hidden; }
+.press-photos img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+/* The landscape photo fills exactly two columns at the same row height (a slight top/bottom trim of the 4:3 preview) */
+.press-photos { grid-auto-flow: dense; }
+.press-photos .landscape { grid-column: span 2; }
+/* Phone: it sits alone in its row, so give it roughly a portrait's height */
+.press-photos .landscape a { aspect-ratio: 1.55; width: 100%; position: relative; }
+.press-photos .landscape img { position: absolute; inset: 0; object-position: 40% 50%; }
+@media (min-width: 720px) {
+  /* Wider screens: it shares a row with portraits, so take the row's height */
+  .press-photos .landscape { align-self: stretch; display: flex; flex-direction: column; }
+  .press-photos .landscape a { flex: 1; aspect-ratio: auto; min-height: 0; }
+}
+.press-photos a:hover img { opacity: 0.85; }
+.press-meta { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--stone); line-height: 1.4; }
+@media (min-width: 720px) { .press-photos { grid-template-columns: repeat(3, 1fr); gap: 2rem 1.5rem; } }
+@media (min-width: 1000px) { .press-photos { grid-template-columns: repeat(4, 1fr); } }
+.bio { border-top: 1px solid var(--linen); padding: 1.75rem 0; max-width: 46rem; }
+.bio:last-child { padding-bottom: 0; }
+.bio-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.bio-head h3 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 1.6rem; }
+.bio-words { font-family: var(--sans); font-size: 0.75rem; color: var(--stone); letter-spacing: 0.04em; margin-left: 0.4rem; }
+.bio-copy {
+  flex: none; font: inherit; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--green); background: none; border: 1px solid currentColor; border-radius: 2px;
+  padding: 0.5rem 0.8rem; cursor: pointer;
+}
+.bio-copy:hover { background: var(--green); color: var(--ivory); }
+
+/* ---------- Gallery ---------- */
+/* Even rows: every photo is cropped to the same 4:5 shape, trimming from the top so heads stay in */
+.gallery { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+.gallery a { display: block; aspect-ratio: 3 / 4; overflow: hidden; }
+.gallery img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+/* Two portraits side by side, then the landscape photo across both columns (phones) */
+.gallery .landscape { grid-column: span 2; }
+.gallery .landscape a { aspect-ratio: 1.55; position: relative; }
+.gallery .landscape img { position: absolute; inset: 0; object-position: 40% 50%; }
+.gallery a:hover img { opacity: 0.85; }
+@media (min-width: 720px) {
+  /* One row: portrait, portrait, landscape two columns wide, all the same height */
+  .gallery { grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  .gallery .landscape { display: flex; flex-direction: column; }
+  .gallery .landscape a { flex: 1; aspect-ratio: auto; min-height: 0; }
+}
+.gallery-credit { font-size: 0.8rem; color: var(--stone); margin: -1rem 0 1.5rem; }
